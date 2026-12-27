@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest ruff==0.15.20
+
+      - name: Lint
+        run: ruff check model/
+
+      - name: Tests
+        run: python -m pytest model/tests/ -q
+
+      - name: Run decision model
+        run: python -m model.decision_model
+
+      - name: Run Monte Carlo
+        run: python -m model.monte_carlo
+
+      - name: Check that outputs were produced
+        run: |
+          test -f outputs/npv_comparison.png
+          test -f outputs/driver_scores.png
+          test -f outputs/cash_flows.csv
+          test -f outputs/mc_npv_distributions.png
+          test -f outputs/tornado.png
+          test -f outputs/mc_summary.csv
+          echo "All expected outputs present."

@@ -1,0 +1,23 @@
+parameter,category,value,unit,source_note
+revenue_gbp,northvale,180000000,GBP,Illustrative scenario — mid-size UK FMCG distributor
+sku_count,northvale,12000,count,Illustrative scenario
+baseline_mape_pct,northvale,37.0,per cent,Representative for spreadsheet-driven FMCG demand planning; see methodology.md §1
+safety_stock_value_gbp,northvale,15000000,GBP,Estimated ~30 days COGS cover at 70% gross margin on £180m revenue
+current_service_level_pct,northvale,87.0,per cent,Illustrative baseline — common range for spreadsheet-driven distributors
+wacc,northvale,0.08,decimal,8% — representative for mid-market UK FMCG; see methodology.md §3
+gross_margin,northvale,0.30,decimal,30% contribution margin applied to recovered lost-sales revenue
+revenue_at_risk_pct,northvale,0.025,decimal,2.5% of revenue estimated as OOS lost-sales exposure; see methodology.md §1
+build_achieved_mape_pct,options,12.0,per cent,Custom ML on 12k SKUs after 18-24 months of data and feature work
+buy_achieved_mape_pct,options,20.0,per cent,Vendor SaaS on generic demand signal without proprietary enrichment
+boost_achieved_mape_pct,options,15.0,per cent,SaaS base model plus proprietary promo/seasonality feature layer
+build_time_to_value_months,options,18,months,Midpoint of 12-24 month build-and-train range
+buy_time_to_value_months,options,6,months,Midpoint of 3-9 month SaaS onboarding range
+boost_time_to_value_months,options,9,months,Vendor deploy (6mo) plus feature-layer build sprint (3mo)
+build_upfront_gbp,options,200000,GBP,Infrastructure setup; recruitment and tooling
+build_annual_gbp,options,620000,GBP,3 DS (£300k) + 1 ML engineer (£120k) + 1 DE (£100k) + infrastructure (£100k)
+buy_upfront_gbp,options,80000,GBP,Implementation; data mapping; onboarding; SI fees
+buy_annual_gbp,options,180000,GBP,SaaS licence (~0.1% of revenue — representative mid-market rate)
+boost_upfront_gbp,options,100000,GBP,SaaS implementation plus feature-layer build sprint
+boost_annual_gbp,options,250000,GBP,SaaS £180k plus 0.5 FTE DS plus incremental infrastructure (£70k)
+discount_rate,model,0.12,decimal,12% — representative hurdle rate for capital allocation in mid-market UK FMCG
+safety_stock_reduction_pct_per_pp_mape,model,1.5,per cent per pp,Each 1pp MAPE improvement reduces safety stock by 1.5%; see methodology.md §2

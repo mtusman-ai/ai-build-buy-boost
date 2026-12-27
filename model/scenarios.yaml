@@ -1,0 +1,149 @@
+# scenarios.yaml
+# --------------
+# All parameters for the Northvale Distribution demand-forecasting decision model.
+#
+# Northvale Distribution is a FICTITIOUS illustrative entity. All figures are
+# representative anchors drawn from published supply-chain and SaaS benchmarks.
+# See docs/methodology.md for source notes on each assumption.
+#
+# To test your own scenario: edit this file, then run `make run` or
+# `python -m model.decision_model`.
+
+northvale:
+  description: "Illustrative mid-size UK FMCG distributor"
+  revenue_gbp: 180000000          # £180m annual revenue
+  sku_count: 12000
+  baseline_mape_pct: 37.0         # current forecast MAPE, spreadsheet-driven
+  safety_stock_value_gbp: 15000000  # £15m safety stock (est. ~30 days COGS cover at 70% margin)
+  current_service_level_pct: 87.0
+  wacc: 0.08                      # weighted average cost of capital
+  gross_margin: 0.30              # contribution margin applied to recovered lost-sales revenue
+  revenue_at_risk_pct: 0.025      # proportion of revenue lost to OOS service failures
+
+options:
+  # Forecast accuracy: achieved MAPE after capability is fully operational
+  achieved_mape_pct:
+    build: 12.0    # custom ML on 12k SKUs; achievable after 18-24 months of data/feature work
+    buy: 20.0      # top-tier SaaS vendor on a generic demand signal
+    boost: 15.0    # SaaS base model plus proprietary promo/seasonality feature layer
+
+  # Service-level improvement (pp above current 87%)
+  service_level_improvement_pp:
+    build: 8.0     # 87% -> 95%
+    buy: 5.0       # 87% -> 92%
+    boost: 7.0     # 87% -> 94%
+
+  # Midpoint of realistic deployment ranges
+  time_to_value_months:
+    build: 18      # midpoint of 12-24 month build-and-train range
+    buy: 6         # midpoint of 3-9 month SaaS onboarding range
+    boost: 9       # vendor deploy (6mo) + feature-layer build sprint (3mo)
+
+  costs_gbp:
+    build:
+      upfront_gbp: 200000    # infrastructure setup, recruitment, tooling
+      annual_gbp: 620000     # 3 DS £300k + 1 ML engineer £120k + 1 DE £100k + infra £100k
+    buy:
+      upfront_gbp: 80000     # implementation, data mapping, onboarding, SI fees
+      annual_gbp: 180000     # SaaS licence (representative ~0.1% of revenue for mid-market)
+    boost:
+      upfront_gbp: 100000    # SaaS implementation + feature-layer build sprint
+      annual_gbp: 250000     # SaaS £180k + 0.5 FTE DS + incremental infrastructure £70k
+
+model:
+  discount_rate: 0.12              # 12% — representative hurdle rate for mid-market UK FMCG
+  # Each 1pp improvement in forecast MAPE reduces required safety stock by this many per cent.
+  # Derived from the safety-stock formula (SS = z * sigma * sqrt(LT)); see methodology.md §2.
+  safety_stock_reduction_pct_per_pp_mape: 1.5
+  n_monte_carlo: 10000
+
+decision_drivers:
+  - name: "Forecast accuracy uplift"
+    weight: 0.20
+    scores:
+      build: 10
+      buy: 7
+      boost: 9
+    rationale: >
+      Build achieves the lowest MAPE through full custom feature engineering on
+      proprietary SKU, promo and seasonality data. Boost captures most of that
+      upside via a proprietary layer on a vendor base. Buy is limited by a
+      generic demand signal with no proprietary enrichment.
+
+  - name: "Working capital release"
+    weight: 0.15
+    scores:
+      build: 9
+      buy: 6
+      boost: 8
+    rationale: >
+      Directly proportional to accuracy uplift. Build releases the most safety
+      stock; Buy the least. Scored relative to the accuracy driver.
+
+  - name: "Service level improvement"
+    weight: 0.15
+    scores:
+      build: 9
+      buy: 7
+      boost: 8
+    rationale: >
+      Build reaches 95% (8pp uplift), Boost reaches 94% (7pp), Buy reaches 92%
+      (5pp). Service level has direct P&L impact through lost-sales recovery.
+
+  - name: "3-yr total cost of ownership"
+    weight: 0.20
+    scores:
+      build: 2
+      buy: 9
+      boost: 6
+    rationale: >
+      Build 3-yr TCO is roughly 3x Boost and 5x Buy due to specialist headcount.
+      Buy has the lowest TCO but leaves accuracy and working-capital upside
+      on the table. Scored 10 = lowest cost, 1 = highest cost.
+
+  - name: "Time to value"
+    weight: 0.10
+    scores:
+      build: 3
+      buy: 9
+      boost: 7
+    rationale: >
+      Build: 12-24 months to production-grade accuracy. Buy: 3-9 months.
+      Boost: 7-12 months (vendor deploy plus feature sprint). Time to value
+      matters because working capital and service-level benefits do not accrue
+      until the system is live.
+
+  - name: "Talent risk"
+    weight: 0.08
+    scores:
+      build: 3
+      buy: 9
+      boost: 7
+    rationale: >
+      Build requires 4-5 specialist hires (DS, MLE, DE) in a tight UK market,
+      with high attrition risk. Buy requires one integration lead. Boost requires
+      one part-time DS post-deployment. Scored 10 = no talent risk, 1 = high.
+
+  - name: "Vendor lock-in"
+    weight: 0.07
+    scores:
+      build: 9
+      buy: 3
+      boost: 5
+    rationale: >
+      Build retains full control of models, data pipelines and roadmap. Buy
+      creates a hard SaaS dependency; switching costs are high if the vendor
+      changes pricing or roadmap. Boost mitigates this via a proprietary feature
+      layer that can be ported to an alternative vendor base.
+
+  - name: "Data governance fit"
+    weight: 0.05
+    scores:
+      build: 9
+      buy: 6
+      boost: 8
+    rationale: >
+      Build gives full data sovereignty and no third-party data-processing
+      exposure. Buy requires a robust data-processing agreement and may involve
+      cross-border data transfer. Boost retains proprietary SKU/promo data
+      inside the business; only the base demand signal is shared with the vendor.
